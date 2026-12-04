@@ -13,18 +13,19 @@
   },
   "dependencies": {
     "@cloudflare/containers": "^0.3.7",
-    "@effect/platform-bun": "4.0.0-rc.110",
-    "@effect/platform-node": "4.0.0-rc.110",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/platform-node": "4.2.0",
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "effect": "4.0.0-rc.110",
+    "effect": "4.2.0",
     "jose": "^6.2.10",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
     "@cloudflare/workers-types": "^5.20260827.1",
     "@types/bun": "latest",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "alchemy": "^2.0.0-beta.74",
+    "alchemy": "2.0.0-beta.88",
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-sonarjs": "^4.2.0",
     "lefthook": "^2.1.10",

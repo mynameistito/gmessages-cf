@@ -1,11 +1,19 @@
+import { providers, state } from "@alchemy.run/cloudflare";
+import {
+  Application,
+  Policy,
+  ServiceToken,
+} from "@alchemy.run/cloudflare/Access";
+import { Container } from "@alchemy.run/cloudflare/Containers";
+import { Database } from "@alchemy.run/cloudflare/D1";
+import { Bucket } from "@alchemy.run/cloudflare/R2";
+import { DurableObject, Worker } from "@alchemy.run/cloudflare/Workers";
 import { Stage, Stack } from "alchemy";
-import { providers, state } from "alchemy/Cloudflare";
-import { Application, Policy, ServiceToken } from "alchemy/Cloudflare/Access";
-import { Container } from "alchemy/Cloudflare/Containers";
-import { Database } from "alchemy/Cloudflare/D1";
-import { Bucket } from "alchemy/Cloudflare/R2";
-import { DurableObject, Worker } from "alchemy/Cloudflare/Workers";
-import { redacted, string, withDefault } from "effect/Config";
+import {
+  Redacted as configRedacted,
+  String as configString,
+  withDefault,
+} from "effect/Config";
 import { gen } from "effect/Effect";
 
 export default Stack(
@@ -16,41 +24,45 @@ export default Stack(
   },
   gen(function* infrastructure() {
     const stage = yield* Stage;
-    const hostname = yield* string("GMESSAGES_HOSTNAME").pipe(withDefault(""));
+    const hostname = yield* configString("GMESSAGES_HOSTNAME").pipe(
+      withDefault("")
+    );
     const adminHostname =
       stage === "production"
-        ? yield* string("GMESSAGES_ADMIN_HOSTNAME")
-        : yield* string("GMESSAGES_ADMIN_HOSTNAME").pipe(withDefault(""));
+        ? yield* configString("GMESSAGES_ADMIN_HOSTNAME")
+        : yield* configString("GMESSAGES_ADMIN_HOSTNAME").pipe(withDefault(""));
     const adminEmail =
       stage === "production"
-        ? yield* string("GMESSAGES_ADMIN_EMAIL")
-        : yield* string("GMESSAGES_ADMIN_EMAIL").pipe(withDefault(""));
+        ? yield* configString("GMESSAGES_ADMIN_EMAIL")
+        : yield* configString("GMESSAGES_ADMIN_EMAIL").pipe(withDefault(""));
     const accessAudience =
       stage === "production"
-        ? yield* string("GMESSAGES_ACCESS_AUDIENCE")
-        : yield* string("GMESSAGES_ACCESS_AUDIENCE").pipe(
+        ? yield* configString("GMESSAGES_ACCESS_AUDIENCE")
+        : yield* configString("GMESSAGES_ACCESS_AUDIENCE").pipe(
             withDefault("local-development")
           );
     const accessTeamDomain =
       stage === "production"
-        ? yield* string("GMESSAGES_ACCESS_TEAM_DOMAIN")
-        : yield* string("GMESSAGES_ACCESS_TEAM_DOMAIN").pipe(
+        ? yield* configString("GMESSAGES_ACCESS_TEAM_DOMAIN")
+        : yield* configString("GMESSAGES_ACCESS_TEAM_DOMAIN").pipe(
             withDefault("https://local-development.invalid")
           );
-    const authMode = yield* string("GMESSAGES_AUTH_MODE").pipe(
+    const authMode = yield* configString("GMESSAGES_AUTH_MODE").pipe(
       withDefault(stage === "production" ? "access" : "test")
     );
-    const mode = yield* string("GMESSAGES_MODE").pipe(withDefault("fake"));
+    const mode = yield* configString("GMESSAGES_MODE").pipe(
+      withDefault("fake")
+    );
     const ipcToken =
       stage === "production"
-        ? yield* redacted("GMESSAGES_IPC_TOKEN")
-        : yield* redacted("GMESSAGES_IPC_TOKEN").pipe(
+        ? yield* configRedacted("GMESSAGES_IPC_TOKEN")
+        : yield* configRedacted("GMESSAGES_IPC_TOKEN").pipe(
             withDefault("local-dev-ipc-token")
           );
     const sessionKey =
       stage === "production"
-        ? yield* redacted("GMESSAGES_SESSION_KEY")
-        : yield* redacted("GMESSAGES_SESSION_KEY").pipe(
+        ? yield* configRedacted("GMESSAGES_SESSION_KEY")
+        : yield* configRedacted("GMESSAGES_SESSION_KEY").pipe(
             withDefault("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
           );
     const database = yield* Database("MessagesDatabase", {
