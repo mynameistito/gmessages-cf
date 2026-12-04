@@ -27,6 +27,8 @@ import { messageRepositoryD1 } from "../d1-repository";
 import { MessageRepository } from "../repositories";
 import { d1Live } from "../storage";
 
+const WORKER_LIFECYCLE_TIMEOUT_MS = 30_000;
+
 const event = {
   id: "event-1",
   message: {
@@ -88,7 +90,7 @@ describe("D1 repository against local Worker SQLite", () => {
     ({ DB: db } = platform.env);
     await db.exec(await migrations(root));
     services = messageRepositoryD1().pipe(Layer.provide(d1Live(db)));
-  });
+  }, WORKER_LIFECYCLE_TIMEOUT_MS);
 
   beforeEach(async () => {
     await db.exec(
@@ -99,7 +101,7 @@ describe("D1 repository against local Worker SQLite", () => {
   afterAll(async () => {
     await dispose?.();
     await rm(configPath, { force: true });
-  });
+  }, WORKER_LIFECYCLE_TIMEOUT_MS);
 
   test("applies migrations and enforces schema constraints", async () => {
     const tables = await db
